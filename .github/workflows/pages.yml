@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Actualizar datos de la sala (Vertical-Life)
@@ -37,14 +37,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # Si GitHub tiene un fallo puntual al publicar, se reintenta una vez pasado un minuto.
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
-      # A veces GitHub falla al publicar por un problema suyo temporal: se espera y se reintenta.
       - name: Esperar antes de reintentar
         if: steps.deployment.outcome == 'failure'
         run: sleep 60
-      - id: deployment_retry
+      - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio.
